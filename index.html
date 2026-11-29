@@ -35,9 +35,11 @@
     ></iframe>
     <script>
       // O sistema abre "credentialless": a memória dele some ao recarregar a página (puxar para
-      // atualizar). A sessão fica guardada aqui, só nesta aba, e volta quando o sistema pede.
+      // atualizar). A sessão e a ficha nova pela metade ficam guardadas aqui, só nesta aba, e
+      // voltam quando o sistema pede. Fechar a aba apaga tudo.
       (function () {
         var CHAVE = 'arimateia:sessao';
+        var RASCUNHO = 'arimateia:rascunho';
         var APPS_SCRIPT = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
         addEventListener('message', function (e) {
           try {
@@ -63,10 +65,33 @@
                     admin: s.admin === true,
                   }),
                 );
-              else sessionStorage.removeItem(CHAVE);
+              else {
+                // Sair: a sessão e a ficha pela metade vão embora juntas.
+                sessionStorage.removeItem(CHAVE);
+                sessionStorage.removeItem(RASCUNHO);
+              }
+            } else if (d.tipo === 'arimateia:rascunho') {
+              // O sistema confere o conteúdo quando ele volta; aqui só o tipo e o tamanho.
+              var r = d.rascunho;
+              var texto = r && typeof r === 'object' ? JSON.stringify(r) : '';
+              try {
+                if (texto && texto.length <= 4000000) sessionStorage.setItem(RASCUNHO, texto);
+                else sessionStorage.removeItem(RASCUNHO);
+              } catch (cheio) {
+                sessionStorage.removeItem(RASCUNHO); // melhor nenhum rascunho que um velho
+              }
             } else if (d.tipo === 'arimateia:pedir') {
               var guardada = JSON.parse(sessionStorage.getItem(CHAVE) || 'null');
-              e.source.postMessage({ tipo: 'arimateia:sessao', sessao: guardada }, e.origin);
+              var rascunho = null;
+              try {
+                rascunho = JSON.parse(sessionStorage.getItem(RASCUNHO) || 'null');
+              } catch (estranho) {
+                // texto estranho: sem rascunho
+              }
+              e.source.postMessage(
+                { tipo: 'arimateia:sessao', sessao: guardada, rascunho: rascunho },
+                e.origin,
+              );
             }
           } catch (x) {
             // storage bloqueado: o sistema segue para o login, como antes

@@ -12,103 +12,50 @@
       html,
       body {
         margin: 0;
-        height: 100%;
+        min-height: 100%;
         background: #f3f6f8;
+        color: #1c2a33;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
       }
-      iframe {
-        display: block;
-        border: 0;
-        width: 100%;
-        height: 100%;
+      main {
+        box-sizing: border-box;
+        max-width: 28rem;
+        margin: 0 auto;
+        padding: 4rem 1rem;
+        text-align: center;
+      }
+      img {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+      }
+      h1 {
+        margin: 1.5rem 0 0.5rem;
+        font-size: 1.375rem;
+        color: #1f4a63;
+      }
+      p {
+        margin: 0;
+        line-height: 1.5;
+        color: #4a5b66;
+      }
+      p + p {
+        margin-top: 0.75rem;
       }
     </style>
   </head>
   <body>
-    <!-- Troque https://script.google.com/macros/s/AKfycbyt6t7mYSHqWW4BvbdSRWHoBB_wKhh8RjEJ_XV1XhPHrK2MOxNEhZ9NfP_Nn-74T3-d/exec pela URL /exec da implantação (veja o README). -->
-    <!-- credentialless: abre sem os cookies das contas Google do navegador (o Google erra com
-         várias contas conectadas: /macros/u/1/... "Não foi possível abrir o arquivo"). -->
-    <iframe
-      credentialless
-      src="https://script.google.com/macros/s/AKfycbyt6t7mYSHqWW4BvbdSRWHoBB_wKhh8RjEJ_XV1XhPHrK2MOxNEhZ9NfP_Nn-74T3-d/exec"
-      title="Ficha Arimatéia"
-      allow="clipboard-write"
-    ></iframe>
-    <script>
-      // O sistema abre "credentialless": a memória dele some ao recarregar a página (puxar para
-      // atualizar). A sessão e as fichas pela metade (nova e em edição) ficam guardadas aqui, só
-      // nesta aba, e voltam quando o sistema pede. Fechar a aba apaga tudo.
-      (function () {
-        var CHAVE = 'arimateia:sessao';
-        var RASCUNHO = 'arimateia:rascunho';
-        var EDICAO = 'arimateia:rascunho-edicao';
-        // O sistema confere o conteúdo quando ele volta; aqui só o tipo e o tamanho.
-        function guardar(chave, r) {
-          var texto = r && typeof r === 'object' ? JSON.stringify(r) : '';
-          try {
-            if (texto && texto.length <= 4000000) sessionStorage.setItem(chave, texto);
-            else sessionStorage.removeItem(chave);
-          } catch (cheio) {
-            sessionStorage.removeItem(chave); // melhor nenhum rascunho que um velho
-          }
-        }
-        function ler(chave) {
-          try {
-            return JSON.parse(sessionStorage.getItem(chave) || 'null');
-          } catch (estranho) {
-            return null;
-          }
-        }
-        var APPS_SCRIPT = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
-        addEventListener('message', function (e) {
-          try {
-            // Só quadros desta página (toda app do Apps Script tem essa origem: ela não basta).
-            if (!e.source || e.source.top !== window || !APPS_SCRIPT.test(e.origin)) return;
-            var d = e.data || {};
-            if (d.tipo === 'arimateia:guardar') {
-              var s = d.sessao;
-              if (
-                s &&
-                typeof s.token === 'string' &&
-                s.token.length > 0 &&
-                s.token.length <= 200 &&
-                typeof s.nome === 'string' &&
-                typeof s.email === 'string'
-              )
-                sessionStorage.setItem(
-                  CHAVE,
-                  JSON.stringify({
-                    token: s.token,
-                    nome: s.nome,
-                    email: s.email,
-                    admin: s.admin === true,
-                  }),
-                );
-              else {
-                // Sair: a sessão e as fichas pela metade vão embora juntas.
-                sessionStorage.removeItem(CHAVE);
-                sessionStorage.removeItem(RASCUNHO);
-                sessionStorage.removeItem(EDICAO);
-              }
-            } else if (d.tipo === 'arimateia:rascunho') {
-              guardar(RASCUNHO, d.rascunho);
-            } else if (d.tipo === 'arimateia:rascunhoEdicao') {
-              guardar(EDICAO, d.rascunho);
-            } else if (d.tipo === 'arimateia:pedir') {
-              e.source.postMessage(
-                {
-                  tipo: 'arimateia:sessao',
-                  sessao: ler(CHAVE),
-                  rascunho: ler(RASCUNHO),
-                  rascunhoEdicao: ler(EDICAO),
-                },
-                e.origin,
-              );
-            }
-          } catch (x) {
-            // storage bloqueado: o sistema segue para o login, como antes
-          }
-        });
-      })();
-    </script>
+    <!-- Página de pausa: no repositório público, no lugar do index.html (veja o README). -->
+    <main>
+      <img src="icon-192.png" alt="" />
+      <h1>Sistema em pausa</h1>
+      <p>A Ficha Arimatéia está fora do ar por enquanto. Nenhuma ficha foi perdida.</p>
+      <p>Em caso de dúvida, fale com o administrador do grupo.</p>
+    </main>
   </body>
 </html>
